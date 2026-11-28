@@ -5,7 +5,7 @@ ThreadRoom is a college-focused discussion platform where students can connect, 
 
 Think of it as a dedicated space for your college community — where discussions are organized by topics, students can share posts, and everyone can find conversations that matter to them.
 
-🔗 **Live Website:** 
+🔗 **Live Website:** https://thread-room-djku6jz4w-tanu-mishra-06.vercel.app/
 
  **GitHub Repository:** https://github.com/Tanu-Mishra-06/ThreadRoom
 
