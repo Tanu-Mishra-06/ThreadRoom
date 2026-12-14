@@ -1,19 +1,36 @@
+import { getUserInitial } from "../utils/userUtils";
+
 function Sidebar({
   topics,
   selectedTopic,
   setSelectedTopic,
- user,
+  user,
   onLogout,
   onProfileClick,
 }) {
+  const username = user?.username || "student";
+
   return (
     <aside className="sidebar">
       <div>
         <div className="sidebar-top">
           <h2 className="sidebar-logo">ThreadRoom</h2>
-          <p className="sidebar-user">
-            Logged in as <span>@{user?.username || "student"}</span>
-          </p>
+          <div className="sidebar-user-row">
+            {user?.profilePicture ? (
+              <img
+                src={user.profilePicture}
+                alt={`@${username}`}
+                className="sidebar-avatar-img"
+              />
+            ) : (
+              <div className="sidebar-avatar-fallback">
+                {getUserInitial(username)}
+              </div>
+            )}
+            <p className="sidebar-user">
+              Anonymous as <span>@{username}</span>
+            </p>
+          </div>
         </div>
 
         <div className="sidebar-actions">

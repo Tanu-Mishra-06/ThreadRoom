@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatShortDate, getUserInitial } from "../utils/userUtils";
 
 function PostDetailModal({
   post,
@@ -8,11 +9,13 @@ function PostDetailModal({
   onDislike,
   onReply,
   onDelete,
+  onAuthorClick,
 }) {
   const [replyText, setReplyText] = useState("");
 
   const currentUserId = currentUser?._id || currentUser?.id;
   const isOwner = post.author?._id === currentUserId;
+  const authorName = post.author?.username || "anonymous";
 
   const likeCount = post.likes?.length || 0;
   const dislikeCount = post.dislikes?.length || 0;
@@ -38,10 +41,35 @@ function PostDetailModal({
           <div className="post-detail-header">
             <span className="post-topic">{post.topic}</span>
             <h2>{post.title}</h2>
-            <p className="post-detail-meta">
-              Posted by @{post.author?.username || "student"} • {likeCount} likes
-              • {dislikeCount} dislikes
-            </p>
+            <div className="post-detail-meta post-meta-row">
+              <span>Posted by</span>
+              <button
+                type="button"
+                className="author-link-btn"
+                onClick={() =>
+                  post.author?._id && onAuthorClick && onAuthorClick(post.author)
+                }
+                title={`View @${authorName}'s profile`}
+              >
+                {post.author?.profilePicture ? (
+                  <img
+                    src={post.author.profilePicture}
+                    alt={`@${authorName}`}
+                    className="mini-avatar-img"
+                  />
+                ) : (
+                  <span className="mini-avatar-fallback">
+                    {getUserInitial(authorName)}
+                  </span>
+                )}
+                <span>@{authorName}</span>
+              </button>
+              {post.createdAt && (
+                <span>• {formatShortDate(post.createdAt)}</span>
+              )}
+              <span>• {likeCount} likes</span>
+              <span>• {dislikeCount} dislikes</span>
+            </div>
           </div>
 
           <button className="modal-close-btn" onClick={onClose}>
@@ -79,14 +107,39 @@ function PostDetailModal({
 
           <div className="reply-list">
             {post.replies?.length > 0 ? (
-              post.replies.map((reply) => (
-                <div key={reply._id || reply.id} className="reply-card">
-                  <p className="reply-author">
-                    @{reply.author?.username || "student"}
-                  </p>
-                  <p className="reply-text">{reply.text}</p>
-                </div>
-              ))
+              post.replies.map((reply) => {
+                const replyAuthorName = reply.author?.username || "anonymous";
+                return (
+                  <div key={reply._id || reply.id} className="reply-card">
+                    <div className="reply-author-row">
+                      <button
+                        type="button"
+                        className="author-link-btn reply-author-btn"
+                        onClick={() =>
+                          reply.author?._id &&
+                          onAuthorClick &&
+                          onAuthorClick(reply.author)
+                        }
+                        title={`View @${replyAuthorName}'s profile`}
+                      >
+                        {reply.author?.profilePicture ? (
+                          <img
+                            src={reply.author.profilePicture}
+                            alt={`@${replyAuthorName}`}
+                            className="mini-avatar-img"
+                          />
+                        ) : (
+                          <span className="mini-avatar-fallback">
+                            {getUserInitial(replyAuthorName)}
+                          </span>
+                        )}
+                        <span>@{replyAuthorName}</span>
+                      </button>
+                    </div>
+                    <p className="reply-text">{reply.text}</p>
+                  </div>
+                );
+              })
             ) : (
               <div className="empty-posts">
                 <h3>No replies yet</h3>

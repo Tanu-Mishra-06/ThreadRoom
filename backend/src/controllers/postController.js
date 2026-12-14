@@ -1,7 +1,12 @@
 const Post = require("../models/Post");
 const { uploadToCloudinary } = require("../config/cloudinary");
 
+const PUBLIC_AUTHOR_FIELDS = "username profilePicture createdAt";
 
+const populatePostQuery = (query) =>
+  query
+    .populate("author", PUBLIC_AUTHOR_FIELDS)
+    .populate("replies.author", PUBLIC_AUTHOR_FIELDS);
 
 const createPost = async (req, res) => {
   try {
@@ -28,9 +33,7 @@ const createPost = async (req, res) => {
       author: req.user._id,
     });
 
-    const populatedPost = await Post.findById(post._id)
-      .populate("author", "fullName username email")
-      .populate("replies.author", "fullName username");
+    const populatedPost = await populatePostQuery(Post.findById(post._id));
 
     res.status(201).json({
       message: "Post created successfully",
@@ -46,10 +49,9 @@ const getPostsByTopic = async (req, res) => {
   try {
     const { topic } = req.params;
 
-    const posts = await Post.find({ topic })
-      .populate("author", "fullName username")
-      .populate("replies.author", "fullName username")
-      .sort({ createdAt: -1 });
+    const posts = await populatePostQuery(Post.find({ topic })).sort({
+      createdAt: -1,
+    });
 
     res.status(200).json(posts);
   } catch (error) {
@@ -60,10 +62,7 @@ const getPostsByTopic = async (req, res) => {
 
 const getAllPosts = async (req, res) => {
   try {
-    const posts = await Post.find()
-      .populate("author", "fullName username")
-      .populate("replies.author", "fullName username")
-      .sort({ createdAt: -1 });
+    const posts = await populatePostQuery(Post.find()).sort({ createdAt: -1 });
 
     res.status(200).json(posts);
   } catch (error) {
@@ -102,9 +101,7 @@ const likePost = async (req, res) => {
     const { postId } = req.params;
     const userId = req.user._id.toString();
 
-    const post = await Post.findById(postId)
-      .populate("author", "fullName username")
-      .populate("replies.author", "fullName username");
+    const post = await populatePostQuery(Post.findById(postId));
 
     if (!post) {
       return res.status(404).json({ message: "Post not found" });
@@ -123,9 +120,7 @@ const likePost = async (req, res) => {
 
     await post.save();
 
-    const updatedPost = await Post.findById(postId)
-      .populate("author", "fullName username")
-      .populate("replies.author", "fullName username");
+    const updatedPost = await populatePostQuery(Post.findById(postId));
 
     res.status(200).json({
       message: alreadyLiked ? "Like removed" : "Post liked",
@@ -142,9 +137,7 @@ const dislikePost = async (req, res) => {
     const { postId } = req.params;
     const userId = req.user._id.toString();
 
-    const post = await Post.findById(postId)
-      .populate("author", "fullName username")
-      .populate("replies.author", "fullName username");
+    const post = await populatePostQuery(Post.findById(postId));
 
     if (!post) {
       return res.status(404).json({ message: "Post not found" });
@@ -163,9 +156,7 @@ const dislikePost = async (req, res) => {
 
     await post.save();
 
-    const updatedPost = await Post.findById(postId)
-      .populate("author", "fullName username")
-      .populate("replies.author", "fullName username");
+    const updatedPost = await populatePostQuery(Post.findById(postId));
 
     res.status(200).json({
       message: alreadyDisliked ? "Dislike removed" : "Post disliked",
@@ -199,10 +190,7 @@ const addReply = async (req, res) => {
 
     await post.save();
 
-    const updatedPost = await Post.findById(postId)
-      .populate("author", "fullName username")
-      .populate("replies.author", "fullName username")
-      .sort({ createdAt: -1 });
+    const updatedPost = await populatePostQuery(Post.findById(postId));
 
     res.status(201).json({
       message: "Reply added successfully",

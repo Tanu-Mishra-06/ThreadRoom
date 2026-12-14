@@ -13,15 +13,15 @@ function HomePage() {
       <main className="home-content">
         <section className="hero">
           <div className="hero-content-box">
-            <p className="hero-tag">College discussions, without the chaos.</p>
+            <p className="hero-tag">NIT Silchar&apos;s secret anonymous space.</p>
 
             <h1>Welcome to ThreadRoom</h1>
 
             <p className="hero-subtext">
-              A college-only discussion platform where students can join topics,
-              ask questions, share updates, and have meaningful conversations.
-              From hostel life and campus gossip to coding, placements, clubs,
-              and academics — everything stays inside your campus circle.
+              An anonymous discussion platform exclusively for NIT Silchar
+              students. Verified by your college email, yet completely anonymous
+              inside — discuss hostel chaos, academics, placements, clubs,
+              confessions, and campus life freely.
             </p>
 
             <div className="hero-buttons">

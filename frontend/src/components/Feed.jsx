@@ -7,13 +7,14 @@ function Feed({
   onCreatePostClick,
   onOpenPost,
   onDeletePost,
+  onAuthorClick,
 }) {
   return (
     <section className="feed-section">
       <div className="feed-header">
         <div>
           <p className="feed-welcome">
-            Welcome back, {user?.fullName || "Student"}
+            Welcome back, @{user?.username || "student"}
           </p>
           <h2>{selectedTopic.name}</h2>
           <p className="feed-description">{selectedTopic.description}</p>
@@ -33,6 +34,7 @@ function Feed({
               currentUser={user}
               onOpenPost={onOpenPost}
               onDeletePost={onDeletePost}
+              onAuthorClick={onAuthorClick}
             />
           ))
         ) : (

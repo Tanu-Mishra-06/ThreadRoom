@@ -4,14 +4,20 @@ import Sidebar from "../components/Sidebar";
 import Feed from "../components/Feed";
 import CreatePostModal from "../components/CreatePostModal";
 import PostDetailModal from "../components/PostDetailModal";
+import UserProfileModal from "../components/UserProfileModal";
 import dashboardBg from "../assets/dashboard-bg.png";
-
-const API_BASE = `${import.meta.env.VITE_API_URL}/api`;
+import { API_BASE } from "../utils/userUtils";
 
 function DashboardPage() {
   const navigate = useNavigate();
 
-  const user = JSON.parse(localStorage.getItem("user"));
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  });
   const token = localStorage.getItem("token");
   const replaceUpdatedPost = (updatedPost) => {
   setAllPosts((prev) =>
@@ -70,6 +76,7 @@ function DashboardPage() {
   const [selectedTopic, setSelectedTopic] = useState(topics[0]);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
+  const [selectedProfileUser, setSelectedProfileUser] = useState(null);
 
   const [allPosts, setAllPosts] = useState([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
@@ -79,11 +86,46 @@ function DashboardPage() {
     Authorization: `Bearer ${token}`,
   };
 
+  const fetchCurrentUser = async () => {
+    try {
+      const response = await fetch(`${API_BASE}/users/me`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+        return;
+      }
+      if (response.ok) {
+        const data = await response.json();
+        if (data.user) {
+          setUser(data.user);
+          localStorage.setItem("user", JSON.stringify(data.user));
+        }
+      }
+    } catch (error) {
+      console.error("Fetch current user error:", error);
+    }
+  };
+
   const fetchAllPosts = async () => {
     try {
       setLoadingPosts(true);
 
-      const response = await fetch(`${API_BASE}/posts`);
+      const response = await fetch(`${API_BASE}/posts`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        navigate("/login");
+        return;
+      }
       const data = await response.json();
 
       if (!response.ok) {
@@ -99,13 +141,19 @@ function DashboardPage() {
   };
 
   useEffect(() => {
-    if (!token || !user) {
+    const storedUser = localStorage.getItem("user");
+    if (!token || !storedUser) {
       navigate("/login");
       return;
     }
 
-    fetchAllPosts();
-  }, []);
+    const loadInitialData = async () => {
+      await Promise.all([fetchCurrentUser(), fetchAllPosts()]);
+    };
+
+    loadInitialData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigate, token]);
 
   const postsForSelectedTopic = useMemo(() => {
     return allPosts.filter((post) => post.topic === selectedTopic.name);
@@ -273,6 +321,7 @@ function DashboardPage() {
           onCreatePostClick={() => setShowCreateModal(true)}
           onOpenPost={handleOpenPost}
           onDeletePost={handleDeletePost}
+          onAuthorClick={(author) => setSelectedProfileUser(author)}
         />
       </div>
 
@@ -301,6 +350,15 @@ function DashboardPage() {
           onDislike={handleDislikePost}
           onReply={handleReplyPost}
           onDelete={handleDeletePost}
+          onAuthorClick={(author) => setSelectedProfileUser(author)}
+        />
+      )}
+
+      {selectedProfileUser && (
+        <UserProfileModal
+          userPreview={selectedProfileUser}
+          token={token}
+          onClose={() => setSelectedProfileUser(null)}
         />
       )}
     </div>

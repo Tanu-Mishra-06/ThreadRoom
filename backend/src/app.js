@@ -21,5 +21,14 @@ app.use("/api/auth", authRoutes);
 app.use("/api/posts", postRoutes);
 app.use("/api/users", userRoutes);
 
+app.use((err, req, res, next) => {
+  if (!err) return next();
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(400).json({ message: "Image must be 5 MB or smaller." });
+  }
+  return res.status(err.status || 400).json({
+    message: err.message || "Request failed",
+  });
+});
 
 module.exports = app;

@@ -22,11 +22,11 @@ router.post(
     createPost
 );
 
-// get all posts
-router.get("/", getAllPosts);
+// get all posts (authenticated college members only)
+router.get("/", protect, getAllPosts);
 
-// get posts by topic
-router.get("/topic/:topic", getPostsByTopic);
+// get posts by topic (authenticated college members only)
+router.get("/topic/:topic", protect, getPostsByTopic);
 
 // like a post
 router.put("/:postId/like", protect, likePost);

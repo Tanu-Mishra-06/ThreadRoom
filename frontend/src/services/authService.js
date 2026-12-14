@@ -1,8 +1,9 @@
 
 import axios from "axios";
+import { API_BASE } from "../utils/userUtils";
 
 const API = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL}/api/auth`,
+  baseURL: `${API_BASE}/auth`,
 });
 
 export const registerUser = async (userData) => {
