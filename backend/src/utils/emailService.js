@@ -1,8 +1,8 @@
 const nodemailer = require("nodemailer");
 
 const createTransporter = () => {
-  const emailUser = process.env.EMAIL_USER;
-  const emailPass = process.env.EMAIL_PASS;
+  const emailUser = process.env.EMAIL_USER?.trim();
+  const emailPass = process.env.EMAIL_PASS?.replace(/\s+/g, "");
 
   if (!emailUser || !emailPass) {
     const err = new Error(
@@ -12,18 +12,25 @@ const createTransporter = () => {
     throw err;
   }
 
+  const port = Number(process.env.SMTP_PORT) || 465;
+
   return nodemailer.createTransport({
-    service: "gmail",
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port,
+    secure: port === 465,
     auth: {
       user: emailUser,
       pass: emailPass,
     },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
 };
 
 const sendSignupOtpEmail = async ({ to, otp, username }) => {
   const transporter = createTransporter();
-  const fromAddress = process.env.EMAIL_FROM || process.env.EMAIL_USER;
+  const fromAddress = (process.env.EMAIL_FROM || process.env.EMAIL_USER).trim();
 
   await transporter.sendMail({
     from: `"ThreadRoom" <${fromAddress}>`,
