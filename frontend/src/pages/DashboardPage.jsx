@@ -7,6 +7,7 @@ import PostDetailModal from "../components/PostDetailModal";
 import UserProfileModal from "../components/UserProfileModal";
 import dashboardBg from "../assets/dashboard-bg.png";
 import { API_BASE } from "../utils/userUtils";
+import { DISCUSSION_TOPICS, normalizeTopicName } from "../utils/topics";
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -31,47 +32,7 @@ function DashboardPage() {
   );
 };
 
-  const topics = [
-    {
-      name: "DSA",
-      description:
-        "Discuss coding problems, interview prep, and data structures.",
-    },
-    {
-      name: "Web Development",
-      description:
-        "Frontend, backend, MERN stack, React, Node, APIs and more.",
-    },
-    {
-      name: "Hackathons",
-      description:
-        "Find teammates, share ideas, and talk about hackathon builds.",
-    },
-    {
-      name: "Internships",
-      description:
-        "Talk about opportunities, resumes, referrals, and preparation.",
-    },
-    {
-      name: "Hostel & Mess",
-      description:
-        "Daily campus life, hostel chaos, food reviews, and survival tips.",
-    },
-    {
-      name: "College Events",
-      description:
-        "Fest updates, club activities, workshops, and event discussions.",
-    },
-    {
-      name: "Placements",
-      description:
-        "Prep strategy, company rounds, OA experience, and placement talk.",
-    },
-    {
-      name: "General Discussion",
-      description: "Anything college-related that doesn’t fit elsewhere.",
-    },
-  ];
+  const topics = DISCUSSION_TOPICS;
 
   const [selectedTopic, setSelectedTopic] = useState(topics[0]);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -132,7 +93,12 @@ function DashboardPage() {
         throw new Error(data.message || "Failed to fetch posts");
       }
 
-      setAllPosts(data);
+      setAllPosts(
+        data.map((post) => ({
+          ...post,
+          topic: normalizeTopicName(post.topic),
+        }))
+      );
     } catch (error) {
       console.error("Fetch posts error:", error);
     } finally {
@@ -156,7 +122,9 @@ function DashboardPage() {
   }, [navigate, token]);
 
   const postsForSelectedTopic = useMemo(() => {
-    return allPosts.filter((post) => post.topic === selectedTopic.name);
+    return allPosts.filter(
+      (post) => normalizeTopicName(post.topic) === selectedTopic.name
+    );
   }, [allPosts, selectedTopic]);
 
   const handleLogout = () => {

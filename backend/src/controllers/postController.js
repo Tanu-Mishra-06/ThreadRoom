@@ -1,5 +1,9 @@
 const Post = require("../models/Post");
 const { uploadToCloudinary } = require("../config/cloudinary");
+const {
+  normalizeTopicName,
+  getTopicQueryValues,
+} = require("../utils/topicUtils");
 
 const PUBLIC_AUTHOR_FIELDS = "username profilePicture createdAt";
 
@@ -28,7 +32,7 @@ const createPost = async (req, res) => {
     const post = await Post.create({
       title,
       content,
-      topic,
+      topic: normalizeTopicName(topic),
       image: image || "",
       author: req.user._id,
     });
@@ -48,12 +52,21 @@ const createPost = async (req, res) => {
 const getPostsByTopic = async (req, res) => {
   try {
     const { topic } = req.params;
+    const topicValues = getTopicQueryValues(topic);
 
-    const posts = await populatePostQuery(Post.find({ topic })).sort({
+    const posts = await populatePostQuery(
+      Post.find({ topic: { $in: topicValues } })
+    ).sort({
       createdAt: -1,
     });
 
-    res.status(200).json(posts);
+    const normalizedPosts = posts.map((post) => {
+      const obj = post.toObject();
+      obj.topic = normalizeTopicName(obj.topic);
+      return obj;
+    });
+
+    res.status(200).json(normalizedPosts);
   } catch (error) {
     console.error("Get posts error:", error);
     res.status(500).json({ message: "Server error while fetching posts" });
@@ -64,7 +77,13 @@ const getAllPosts = async (req, res) => {
   try {
     const posts = await populatePostQuery(Post.find()).sort({ createdAt: -1 });
 
-    res.status(200).json(posts);
+    const normalizedPosts = posts.map((post) => {
+      const obj = post.toObject();
+      obj.topic = normalizeTopicName(obj.topic);
+      return obj;
+    });
+
+    res.status(200).json(normalizedPosts);
   } catch (error) {
     console.error("Get all posts error:", error);
     res.status(500).json({ message: "Server error while fetching all posts" });

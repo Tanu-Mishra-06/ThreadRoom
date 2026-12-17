@@ -101,13 +101,13 @@ ThreadRoom includes discussion categories such as:
 
 | Topic | What you can discuss |
 |---|---|
-| DSA | Coding problems, algorithms, and interview preparation |
-| Web Development | Frontend, backend, and full-stack development |
+| Study Related | Coursework, DSA, coding problems, notes, and study prep |
+| Confessions | Anonymous campus confessions, thoughts, and untold stories |
+| Internships | Opportunities, applications, referrals, and preparation |
 | Hackathons | Team formation, ideas, events, and experiences |
-| Internships | Opportunities, applications, and preparation |
-| Hostel & Mess | Hostel experiences, food, and campus living |
 | College Events | Workshops, fests, and student activities |
 | Placements | Interview preparation, company experiences, and career guidance |
+| General Teas | Campus buzz, random thoughts, and general discussions |
 
 ---
 
@@ -306,6 +306,9 @@ JWT_SECRET=your_secure_jwt_secret
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+
+EMAIL_USER=your_gmail_address@gmail.com
+EMAIL_PASS=your_gmail_app_password
 ```
 
 Replace the placeholder values with your actual credentials.
