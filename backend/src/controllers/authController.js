@@ -111,7 +111,7 @@ const sendSignupOtp = async (req, res) => {
     await EmailOtp.findOneAndUpdate(
       { email: normalizedEmail },
       { otpHash, attempts: 0, expiresAt },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
 
     try {

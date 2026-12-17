@@ -307,6 +307,10 @@ CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
+EMAIL_WEBHOOK_URL=your_google_apps_script_web_app_url
+EMAIL_WEBHOOK_SECRET=your_random_webhook_secret
+
+# Optional local SMTP fallback (blocked on Render free tier):
 EMAIL_USER=your_gmail_address@gmail.com
 EMAIL_PASS=your_gmail_app_password
 ```
